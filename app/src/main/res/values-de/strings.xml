@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_label">Auf Gerät speichern</string>
+
+    <string name="main_intro">Tippe in einer beliebigen App auf \"Teilen\" und wähle SaveNow, um Dateien direkt in einem Ordner auf diesem Gerät zu speichern.</string>
+
+    <string name="folder_title">Zielordner</string>
+    <string name="folder_none">Kein Ordner gewählt</string>
+    <string name="folder_lost">Der Zugriff auf diesen Ordner ist verloren gegangen. Bitte wähle ihn erneut.</string>
+    <string name="folder_pick">Zielordner wählen</string>
+    <string name="folder_open">Ordner öffnen</string>
+    <string name="folder_open_failed">Keine App gefunden, die diesen Ordner öffnen kann.</string>
+    <string name="folder_lost_title">Ordner nicht erreichbar</string>
+    <string name="folder_lost_message">SaveNow kann nicht mehr in \"%1$s\" schreiben. Der Ordner wurde eventuell gelöscht, verschoben oder die Berechtigung entzogen. Bitte wähle den Ordner erneut.</string>
+
+    <string name="mode_title">Beim Teilen</string>
+    <string name="mode_always">Immer in Standardordner speichern</string>
+    <string name="mode_always_desc">Kein Dialog, am schnellsten</string>
+    <string name="mode_ask">Jedes Mal fragen</string>
+    <string name="mode_ask_desc">Bei jedem Teilen Dateiname bzw. Ordner wählen</string>
+
+    <string name="recent_title">Zuletzt gespeichert</string>
+    <string name="recent_clear">Leeren</string>
+    <string name="recent_empty">Noch nichts gespeichert.</string>
+    <string name="recent_open_failed">Die Datei konnte nicht geöffnet werden.</string>
+
+    <string name="receive_choose_folder_first">Bitte zuerst einen Zielordner wählen</string>
+    <string name="receive_cancelled">Nichts gespeichert</string>
+    <string name="receive_nothing">Im geteilten Inhalt wurde nichts zum Speichern gefunden</string>
+    <plurals name="receive_saved_in">
+        <item quantity="one">%1$d Datei gespeichert in %2$s</item>
+        <item quantity="other">%1$d Dateien gespeichert in %2$s</item>
+    </plurals>
+    <plurals name="receive_saved">
+        <item quantity="one">%1$d Datei gespeichert</item>
+        <item quantity="other">%1$d Dateien gespeichert</item>
+    </plurals>
+
+    <string name="saving_title">Speichern…</string>
+    <string name="saving_count">Datei %1$d von %2$d</string>
+
+    <string name="result_title_partial">Nicht alle Dateien wurden gespeichert</string>
+    <string name="result_title_failed">Speichern fehlgeschlagen</string>
+    <plurals name="result_failed_count">
+        <item quantity="one">%1$d Datei fehlgeschlagen:</item>
+        <item quantity="other">%1$d Dateien fehlgeschlagen:</item>
+    </plurals>
+
+    <string name="error_read">Die Datei konnte von der teilenden App nicht gelesen werden.</string>
+    <string name="error_storage_full">Nicht genügend Speicherplatz.</string>
+    <string name="error_permission">Kein Zugriff mehr auf den Zielordner.</string>
+    <string name="error_write">Die Datei konnte nicht geschrieben werden.</string>
+</resources>

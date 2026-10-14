@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">SaveNow</string>
+    <string name="share_label">Save to device</string>
+
+    <string name="main_intro">Tap \"Share\" in any app and choose SaveNow to store files directly in a folder on this device.</string>
+
+    <string name="folder_title">Target folder</string>
+    <string name="folder_none">No folder selected</string>
+    <string name="folder_lost">Access to this folder was lost. Please choose it again.</string>
+    <string name="folder_pick">Choose target folder</string>
+    <string name="folder_open">Open folder</string>
+    <string name="folder_open_failed">No app found that can open this folder.</string>
+    <string name="folder_lost_title">Folder not accessible</string>
+    <string name="folder_lost_message">SaveNow can no longer write to \"%1$s\". The folder may have been deleted, moved or its permission revoked. Please choose the folder again.</string>
+
+    <string name="mode_title">When sharing</string>
+    <string name="mode_always">Always save to target folder</string>
+    <string name="mode_always_desc">No dialog, fastest option</string>
+    <string name="mode_ask">Ask every time</string>
+    <string name="mode_ask_desc">Choose file name or folder on every share</string>
+
+    <string name="recent_title">Recently saved</string>
+    <string name="recent_clear">Clear</string>
+    <string name="recent_empty">Nothing saved yet.</string>
+    <string name="recent_open_failed">The file could not be opened.</string>
+
+    <string name="receive_choose_folder_first">Choose a target folder first</string>
+    <string name="receive_cancelled">Nothing saved</string>
+    <string name="receive_nothing">Nothing to save found in the shared content</string>
+    <plurals name="receive_saved_in">
+        <item quantity="one">%1$d file saved in %2$s</item>
+        <item quantity="other">%1$d files saved in %2$s</item>
+    </plurals>
+    <plurals name="receive_saved">
+        <item quantity="one">%1$d file saved</item>
+        <item quantity="other">%1$d files saved</item>
+    </plurals>
+
+    <string name="saving_title">Saving…</string>
+    <string name="saving_count">File %1$d of %2$d</string>
+
+    <string name="result_title_partial">Some files were not saved</string>
+    <string name="result_title_failed">Saving failed</string>
+    <plurals name="result_failed_count">
+        <item quantity="one">%1$d file failed:</item>
+        <item quantity="other">%1$d files failed:</item>
+    </plurals>
+
+    <string name="error_read">The file could not be read from the sharing app.</string>
+    <string name="error_storage_full">Not enough storage space.</string>
+    <string name="error_permission">No access to the target folder anymore.</string>
+    <string name="error_write">The file could not be written.</string>
+</resources>
