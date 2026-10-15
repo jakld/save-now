@@ -2,7 +2,6 @@ package com.example.savenow.ui.main
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -12,6 +11,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
+import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.savenow.R
@@ -57,7 +57,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun openRecent(file: RecentFile) {
-        val uri = Uri.parse(file.uri)
+        val uri = file.uri.toUri()
         val type = runCatching { contentResolver.getType(uri) }.getOrNull()
         val intent = Intent(Intent.ACTION_VIEW)
             .setDataAndType(uri, type ?: "*/*")

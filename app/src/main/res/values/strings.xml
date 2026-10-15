@@ -3,26 +3,27 @@
     <string name="app_name" translatable="false">SaveNow</string>
     <string name="share_label">Save to device</string>
 
-    <string name="main_intro">Tap \"Share\" in any app and choose SaveNow to store files directly in a folder on this device.</string>
+    <string name="main_intro">Save files from any app, right on this device.</string>
 
-    <string name="folder_title">Target folder</string>
-    <string name="folder_none">No folder selected</string>
-    <string name="folder_lost">Access to this folder was lost. Please choose it again.</string>
-    <string name="folder_pick">Choose target folder</string>
-    <string name="folder_open">Open folder</string>
+    <string name="section_save_to">Save to</string>
+    <string name="folder_choose">Choose folder</string>
+    <string name="folder_open_in_files">Open in Files</string>
+    <string name="recent_empty_hint">Tap “Share” in any app and pick SaveNow.</string>
+    <string name="folder_lost">Access lost. Tap to choose the folder again.</string>
     <string name="folder_open_failed">No app found that can open this folder.</string>
     <string name="folder_lost_title">Folder not accessible</string>
-    <string name="folder_lost_message">SaveNow can no longer write to \"%1$s\". The folder may have been deleted, moved or its permission revoked. Please choose the folder again.</string>
+    <string name="folder_lost_message">SaveNow can no longer write to “%1$s”. The folder may have been deleted, moved or its permission revoked. Please choose the folder again.</string>
 
     <string name="mode_title">When sharing</string>
-    <string name="mode_always">Always save to target folder</string>
-    <string name="mode_always_desc">No dialog, fastest option</string>
+    <string name="mode_always">Save instantly</string>
+    <string name="mode_always_desc">No questions, straight into the folder above</string>
     <string name="mode_ask">Ask every time</string>
-    <string name="mode_ask_desc">Choose file name or folder on every share</string>
+    <string name="mode_ask_desc">Pick the file name or folder yourself</string>
 
-    <string name="recent_title">Recently saved</string>
+    <string name="recent_title">Recent</string>
+    <string name="recent_just_now">Just now</string>
     <string name="recent_clear">Clear</string>
-    <string name="recent_empty">Nothing saved yet.</string>
+    <string name="recent_empty">Nothing saved yet</string>
     <string name="recent_open_failed">The file could not be opened.</string>
 
     <string name="receive_choose_folder_first">Choose a target folder first</string>

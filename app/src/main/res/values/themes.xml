@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.SaveNow" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">@android:color/white</item>
+        <item name="android:windowBackground">#FAFAF9</item>
     </style>
 
     <!-- Invisible window for the share target; only Compose dialogs are drawn on top. -->
