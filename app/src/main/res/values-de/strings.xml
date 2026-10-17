@@ -2,10 +2,12 @@
 <resources>
     <string name="share_label">Auf Gerät speichern</string>
 
-    <string name="main_intro">Dateien aus jeder App direkt auf dem Gerät speichern.</string>
 
     <string name="section_save_to">Speichern in</string>
     <string name="folder_choose">Ordner wählen</string>
+    <string name="folder_change_hint">Tippen zum Ändern</string>
+    <string name="folder_none_hint">Noch kein Zielordner festgelegt</string>
+    <string name="main_footer">SaveNow speichert Dateien nur auf diesem Gerät. Kein Internetzugriff, keine Berechtigungen.</string>
     <string name="folder_open_in_files">Im Dateimanager öffnen</string>
     <string name="recent_empty_hint">In einer App auf „Teilen“ tippen und SaveNow wählen.</string>
     <string name="folder_lost">Zugriff verloren. Tippe, um den Ordner neu zu wählen.</string>

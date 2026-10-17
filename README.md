@@ -19,7 +19,8 @@ in einem frei wählbaren Ordner speichert – ohne Umweg über WhatsApp, OneDriv
   die übrigen Dateien werden trotzdem gespeichert. Halb geschriebene Dateien werden entfernt.
 - **Hauptscreen** mit aktuellem Ordner, Modus-Schalter, Liste der zuletzt gespeicherten Dateien
   (antippen zum Öffnen) und „Ordner öffnen“.
-- Deutsch/Englisch (folgt der Systemsprache), Hell/Dunkel, Material You Dynamic Colors (Android 12+).
+- Deutsch/Englisch (folgt der Systemsprache), Hell/Dunkel nach System. Monochromes Design im Stil
+  der EasyTotal-App: graue Fläche, weiße Gruppen-Karten, gedeckte Akzente.
 
 ## Datenschutz
 

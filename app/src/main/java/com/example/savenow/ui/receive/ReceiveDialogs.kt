@@ -2,25 +2,17 @@ package com.example.savenow.ui.receive
 
 import android.text.format.Formatter
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -28,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
@@ -35,42 +28,58 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
 import com.example.savenow.R
 import com.example.savenow.domain.SaveErrorKind
 import com.example.savenow.domain.SaveProgress
 import com.example.savenow.domain.SaveSummary
+import com.example.savenow.ui.components.AppIcon
+import com.example.savenow.ui.components.AppIcons
+import com.example.savenow.ui.components.T
+import com.example.savenow.ui.components.W600
+import com.example.savenow.ui.components.W700
+import com.example.savenow.ui.theme.LocalPalette
+import com.example.savenow.ui.theme.Spacing
+import com.example.savenow.ui.theme.TypeScale
 import kotlinx.coroutines.delay
 
-/** Flat, rounded dialog surface shared by all share-flow dialogs. */
+private enum class ButtonStyle { Default, Cancel }
+
+/** Dialog chrome shared by all share-flow dialogs (same look as EasyTotal's dialogs). */
 @Composable
-private fun MinimalDialog(
+private fun AppDialog(
+    title: String,
+    buttons: List<Pair<String, ButtonStyle>>,
+    onButton: (Int) -> Unit,
     onDismissRequest: () -> Unit,
     properties: DialogProperties = DialogProperties(),
-    actions: @Composable () -> Unit,
-    content: @Composable ColumnScope.() -> Unit,
+    content: @Composable () -> Unit,
 ) {
-    Dialog(onDismissRequest = onDismissRequest, properties = properties) {
-        Surface(
-            shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            tonalElevation = 0.dp,
-        ) {
-            Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 12.dp)) {
-                content()
-                Row(
-                    Modifier.fillMaxWidth().padding(top = 16.dp),
-                    horizontalArrangement = Arrangement.End,
-                ) { actions() }
+    val c = LocalPalette.current
+    AlertDialog(
+        onDismissRequest = onDismissRequest,
+        properties = properties,
+        containerColor = c.surface,
+        titleContentColor = c.text,
+        textContentColor = c.textMuted,
+        title = { T(title, size = TypeScale.subtitle, weight = W700) },
+        text = content,
+        confirmButton = {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                buttons.forEachIndexed { index, (label, style) ->
+                    TextButton(onClick = { onButton(index) }) {
+                        T(
+                            label,
+                            size = TypeScale.label,
+                            weight = W700,
+                            color = if (style == ButtonStyle.Cancel) c.textMuted else c.text,
+                        )
+                    }
+                }
             }
-        }
-    }
-}
-
-@Composable
-private fun DialogTitle(text: String) {
-    Text(text, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(bottom = 12.dp))
+        },
+    )
 }
 
 /** Progress dialog. Appears only after a short delay so small files don't cause a flash. */
@@ -83,6 +92,7 @@ fun SavingDialog(progress: SaveProgress?, onCancel: () -> Unit) {
     }
     if (!visible) return
 
+    val c = LocalPalette.current
     val context = LocalContext.current
     val size = progress?.bytesTotal?.takeIf { it > 0 }
     val fraction = if (progress != null && size != null) {
@@ -93,75 +103,80 @@ fun SavingDialog(progress: SaveProgress?, onCancel: () -> Unit) {
     }
     val animated by animateFloatAsState(fraction ?: 0f, label = "progress")
 
-    MinimalDialog(
+    AppDialog(
+        title = stringResource(R.string.saving_title),
+        buttons = listOf(stringResource(android.R.string.cancel) to ButtonStyle.Cancel),
+        onButton = { onCancel() },
         onDismissRequest = {},
         properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
-        actions = { TextButton(onClick = onCancel) { Text(stringResource(android.R.string.cancel)) } },
     ) {
-        Text(
-            if (fraction != null) "${(fraction * 100).toInt()} %" else stringResource(R.string.saving_title),
-            style = MaterialTheme.typography.displaySmall,
-        )
-        Text(
-            progress?.currentName.orEmpty(),
-            style = MaterialTheme.typography.bodyLarge,
-            maxLines = 1,
-            overflow = TextOverflow.MiddleEllipsis,
-            modifier = Modifier.padding(top = 12.dp),
-        )
-        val details = buildList {
-            if (progress != null && progress.total > 1) {
-                add(stringResource(R.string.saving_count, progress.index + 1, progress.total))
-            }
-            if (progress != null) {
-                add(
-                    if (size != null) {
-                        "${Formatter.formatShortFileSize(context, progress.bytesCopied)} / " +
-                            Formatter.formatShortFileSize(context, size)
-                    } else {
-                        Formatter.formatShortFileSize(context, progress.bytesCopied)
-                    }
-                )
-            }
-        }
-        if (details.isNotEmpty()) {
-            Text(
-                details.joinToString(" · "),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+            T(
+                progress?.currentName.orEmpty(),
+                size = TypeScale.body,
+                weight = W600,
+                maxLines = 1,
+                overflow = TextOverflow.MiddleEllipsis,
             )
-        }
-        val barModifier = Modifier.fillMaxWidth().padding(top = 20.dp).height(4.dp)
-        val track = MaterialTheme.colorScheme.surfaceVariant
-        if (fraction != null) {
-            LinearProgressIndicator(
-                progress = { animated },
-                modifier = barModifier,
-                trackColor = track,
-                strokeCap = StrokeCap.Round,
-                gapSize = 0.dp,
-                drawStopIndicator = {},
-            )
-        } else {
-            LinearProgressIndicator(barModifier, trackColor = track, strokeCap = StrokeCap.Round, gapSize = 0.dp)
+            val details = buildList {
+                if (progress != null && progress.total > 1) {
+                    add(stringResource(R.string.saving_count, progress.index + 1, progress.total))
+                }
+                if (progress != null) {
+                    add(
+                        if (size != null) {
+                            "${Formatter.formatShortFileSize(context, progress.bytesCopied)} / " +
+                                Formatter.formatShortFileSize(context, size)
+                        } else {
+                            Formatter.formatShortFileSize(context, progress.bytesCopied)
+                        }
+                    )
+                }
+            }
+            if (details.isNotEmpty()) {
+                T(details.joinToString(" · "), size = TypeScale.caption, color = c.textMuted)
+            }
+            Row(
+                Modifier.fillMaxWidth().padding(top = Spacing.md),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+            ) {
+                val bar = Modifier.weight(1f).height(6.dp)
+                if (fraction != null) {
+                    LinearProgressIndicator(
+                        progress = { animated },
+                        modifier = bar,
+                        color = c.strong,
+                        trackColor = c.surfaceAlt,
+                        strokeCap = StrokeCap.Round,
+                        gapSize = 0.dp,
+                        drawStopIndicator = {},
+                    )
+                    T("${(fraction * 100).toInt()} %", size = TypeScale.label, weight = W700)
+                } else {
+                    LinearProgressIndicator(bar, color = c.strong, trackColor = c.surfaceAlt, strokeCap = StrokeCap.Round, gapSize = 0.dp)
+                }
+            }
         }
     }
 }
 
 @Composable
 fun FolderLostDialog(folderLabel: String, onReselect: () -> Unit, onCancel: () -> Unit) {
-    MinimalDialog(
+    AppDialog(
+        title = stringResource(R.string.folder_lost_title),
+        buttons = listOf(
+            stringResource(android.R.string.cancel) to ButtonStyle.Cancel,
+            stringResource(R.string.folder_choose) to ButtonStyle.Default,
+        ),
+        onButton = { if (it == 0) onCancel() else onReselect() },
         onDismissRequest = onCancel,
-        actions = {
-            TextButton(onClick = onCancel) { Text(stringResource(android.R.string.cancel)) }
-            TextButton(onClick = onReselect) { Text(stringResource(R.string.folder_choose)) }
-        },
     ) {
-        DialogTitle(stringResource(R.string.folder_lost_title))
-        Text(
+        T(
             stringResource(R.string.folder_lost_message, folderLabel),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            size = TypeScale.label,
+            color = LocalPalette.current.textMuted,
+            lineHeight = 20.sp,
         )
     }
 }
@@ -169,51 +184,30 @@ fun FolderLostDialog(folderLabel: String, onReselect: () -> Unit, onCancel: () -
 /** Shown when at least one item failed; lists what went wrong per file. */
 @Composable
 fun ResultDialog(summary: SaveSummary, onDismiss: () -> Unit) {
+    val c = LocalPalette.current
     val context = LocalContext.current
-    MinimalDialog(
+    AppDialog(
+        title = if (summary.saved.isEmpty()) stringResource(R.string.result_title_failed)
+        else stringResource(R.string.result_title_partial),
+        buttons = listOf(stringResource(android.R.string.ok) to ButtonStyle.Default),
+        onButton = { onDismiss() },
         onDismissRequest = onDismiss,
-        actions = { TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.ok)) } },
     ) {
-        DialogTitle(
-            if (summary.saved.isEmpty()) stringResource(R.string.result_title_failed)
-            else stringResource(R.string.result_title_partial)
-        )
         Column(
             Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
-            if (summary.saved.isNotEmpty()) {
-                Text(
-                    successMessage(context, summary.saved.size, summary.folderLabel),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            val intro = buildList {
+                if (summary.saved.isNotEmpty()) add(successMessage(context, summary.saved.size, summary.folderLabel))
+                add(pluralStringResource(R.plurals.result_failed_count, summary.failed.size, summary.failed.size))
             }
-            Text(
-                pluralStringResource(R.plurals.result_failed_count, summary.failed.size, summary.failed.size),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            T(intro.joinToString("\n"), size = TypeScale.label, color = c.textMuted, lineHeight = 20.sp)
             summary.failed.forEach { f ->
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Box(
-                        Modifier
-                            .padding(top = 7.dp)
-                            .size(6.dp)
-                            .background(MaterialTheme.colorScheme.error, CircleShape)
-                    )
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                    AppIcon(AppIcons.forFile(f.name), c.textMuted, Modifier.padding(top = 2.dp))
                     Column {
-                        Text(
-                            f.name,
-                            style = MaterialTheme.typography.bodyLarge,
-                            maxLines = 2,
-                            overflow = TextOverflow.MiddleEllipsis,
-                        )
-                        Text(
-                            stringResource(f.kind.messageRes()),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        T(f.name, size = TypeScale.body, weight = W600, maxLines = 2, overflow = TextOverflow.MiddleEllipsis)
+                        T(stringResource(f.kind.messageRes()), size = TypeScale.caption, color = c.destructive)
                     }
                 }
             }

@@ -3,10 +3,12 @@
     <string name="app_name" translatable="false">SaveNow</string>
     <string name="share_label">Save to device</string>
 
-    <string name="main_intro">Save files from any app, right on this device.</string>
 
     <string name="section_save_to">Save to</string>
     <string name="folder_choose">Choose folder</string>
+    <string name="folder_change_hint">Tap to change</string>
+    <string name="folder_none_hint">No target folder set yet</string>
+    <string name="main_footer">SaveNow stores files only on this device. No internet access, no permissions.</string>
     <string name="folder_open_in_files">Open in Files</string>
     <string name="recent_empty_hint">Tap “Share” in any app and pick SaveNow.</string>
     <string name="folder_lost">Access lost. Tap to choose the folder again.</string>
