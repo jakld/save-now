@@ -12,11 +12,11 @@ val appVersionCode = appVersion.split('.', '-').take(3).map { it.toIntOrNull() ?
 val signingStoreFile = providers.environmentVariable("SIGNING_STORE_FILE").orNull
 
 android {
-    namespace = "com.example.savenow"
+    namespace = "io.github.jakld.savenow"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
 
     defaultConfig {
-        applicationId = "com.example.savenow"
+        applicationId = "io.github.jakld.savenow"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = appVersionCode

@@ -1,81 +1,85 @@
 # SaveNow
 
-Android-App, die im **Teilen-Menü** erscheint und geteilte Dateien direkt **lokal auf dem Gerät**
-in einem frei wählbaren Ordner speichert – ohne Umweg über WhatsApp, OneDrive & Co.
+[![CI](https://github.com/jakld/save-now/actions/workflows/ci.yml/badge.svg)](https://github.com/jakld/save-now/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/jakld/save-now)](https://github.com/jakld/save-now/releases/latest)
+[![License: GPL v3](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 
-## Funktionen
+Android's share menu lets you send a file to every app, but not simply save it.
+SaveNow adds that missing option: tap **Share**, pick **SaveNow**, and the file is in your folder.
 
-- **Share-Ziel** für `ACTION_SEND` und `ACTION_SEND_MULTIPLE` (alle Dateitypen). Geteilter Text
-  (z. B. ein Link aus Chrome) wird als `.txt` gespeichert; der Betreff wird zum Dateinamen.
-- **Zielordner** über den System-Ordnerdialog (Storage Access Framework), dauerhaft gespeichert.
-- **Zwei Modi**
-  - *Immer in Standardordner speichern* – kein Dialog, die App ist sofort wieder weg.
-  - *Jedes Mal fragen* – bei einer Datei der „Speichern unter“-Dialog, bei mehreren die Ordnerauswahl.
-- **Originale Dateinamen**; bei Konflikten automatisch `name (1).ext`, `name (2).ext`, …
-- **Streamendes Kopieren** auf `Dispatchers.IO` mit 256-KB-Puffer, getestet mit 1,2-GB-Dateien.
-  Bei längeren Vorgängen erscheint ein kleiner Fortschrittsdialog (abbrechbar).
-- **Fehlerbehandlung**: kein Ordner → Auswahl öffnet sich direkt; Ordner weg oder Berechtigung
-  entzogen → Hinweis und neue Auswahl; Lesefehler/Speicher voll → verständliche Meldung pro Datei,
-  die übrigen Dateien werden trotzdem gespeichert. Halb geschriebene Dateien werden entfernt.
-- **Hauptscreen** mit aktuellem Ordner, Modus-Schalter, Liste der zuletzt gespeicherten Dateien
-  (antippen zum Öffnen) und „Ordner öffnen“.
-- Deutsch/Englisch (folgt der Systemsprache), Hell/Dunkel nach System. Monochromes Design im Stil
-  der EasyTotal-App: graue Fläche, weiße Gruppen-Karten, gedeckte Akzente.
+<p>
+  <img src="docs/screenshots/share.png" width="24%" alt="SaveNow in the Android share sheet">
+  <img src="docs/screenshots/progress.png" width="24%" alt="Progress dialog while saving five files">
+  <img src="docs/screenshots/light.png" width="24%" alt="Main screen in light mode">
+  <img src="docs/screenshots/dark.png" width="24%" alt="Main screen in dark mode">
+</p>
 
-## Datenschutz
+## Features
 
-Keine Berechtigungen, kein Internetzugriff, keine Analytics. Der Dateizugriff läuft ausschließlich
-über das Storage Access Framework, daher erscheint nie eine Berechtigungsabfrage.
-(Im Merged Manifest steht nur die app-interne Signatur-Permission
-`DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` aus androidx.core, die nie abgefragt wird.)
+- Saves any file type, one file or many at once. Shared text and links become a `.txt` file.
+- You choose the target folder once; after that, sharing needs no further taps. Or switch to
+  **Ask every time** to pick the name or folder on each share.
+- Keeps original file names and never overwrites: duplicates become `name (1).ext`, `name (2).ext`, …
+- Copies large files as a stream, with progress and cancel.
+- If one file fails, the others are still saved, and you see what went wrong.
+- English and German, light and dark mode.
 
-## Bauen
+## Privacy
 
-Voraussetzungen: JDK 17+ und Android SDK (Platform 37). Den SDK-Pfad entweder über `ANDROID_HOME`
-oder in `local.properties` (`sdk.dir=…`) angeben.
+No internet access, no tracking, no permission prompts. SaveNow can only write to the folder you
+pick, through Android's Storage Access Framework.
+
+## Install
+
+Requires Android 8.0 or later. Download the APK from the
+[latest release](https://github.com/jakld/save-now/releases/latest) and open it on your phone.
+Android will ask you to allow installs from your browser or file manager.
+
+To check that an APK is genuine, compare its signing certificate using
+`apksigner verify --print-certs SaveNow-*.apk`. The SHA-256 digest must be:
+
+```
+16ec44d0c78afd0702e9cb228abd253b26f95e938abcece056e99c62b655e0b3
+```
+
+## Build
+
+You need JDK 17 or later and the Android SDK (platform 37). Set `ANDROID_HOME`, or put
+`sdk.dir=/path/to/sdk` in `local.properties`.
 
 ```bash
-./gradlew assembleDebug
+./gradlew assembleDebug      # app/build/outputs/apk/debug/app-debug.apk
+./gradlew testDebugUnitTest  # unit tests
 ```
 
-Die APK liegt danach unter `app/build/outputs/apk/debug/app-debug.apk`.
+The app is written in Kotlin with Jetpack Compose. Under
+[`app/src/main/java/io/github/jakld/savenow`](app/src/main/java/io/github/jakld/savenow):
 
-```bash
-./gradlew testDebugUnitTest      # Unit-Tests (Namenskonflikt-Logik)
-adb install -r app/build/outputs/apk/debug/app-debug.apk
-```
+| Package | Contents |
+| --- | --- |
+| `domain` | File naming logic and models |
+| `data` | Settings, folder access, copying files |
+| `ui` | Main screen, share target and theme |
 
-## CI & Releases
+<details>
+<summary>Publishing a release</summary>
 
-- **CI** ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)): führt bei jedem Push und Pull
-  Request die Unit-Tests aus.
-- **Release** ([`.github/workflows/release.yml`](.github/workflows/release.yml)): Ein Tag `v*`
-  baut eine signierte Release-APK und veröffentlicht sie als GitHub-Release. Die Versionsnummer
-  kommt aus dem Tag (`v1.2.3` → versionName `1.2.3`, versionCode `10203`).
+Pushing a tag such as `v1.2.3` runs the [release workflow](.github/workflows/release.yml). It builds a
+signed APK and attaches it to a new GitHub release. The version comes from the tag.
 
-```bash
-git tag v1.0.1
-git push origin v1.0.1
-```
+The workflow needs these repository secrets: `SIGNING_KEYSTORE_BASE64`, `SIGNING_STORE_PASSWORD`,
+`SIGNING_KEY_ALIAS` and `SIGNING_KEY_PASSWORD`. To sign locally, set the last three as environment
+variables plus `SIGNING_STORE_FILE` with the keystore path, then run `./gradlew assembleRelease`.
 
-Benötigte Repository-Secrets: `SIGNING_KEYSTORE_BASE64` (Keystore, base64-kodiert),
-`SIGNING_STORE_PASSWORD`, `SIGNING_KEY_ALIAS`, `SIGNING_KEY_PASSWORD`.
-Lokal lässt sich eine signierte Release-APK bauen, indem dieselben Variablen gesetzt werden
-(statt des Base64-Secrets `SIGNING_STORE_FILE=/pfad/zum/keystore.jks`) und dann
-`./gradlew assembleRelease` läuft. Ohne diese Variablen entsteht eine unsignierte Release-APK.
+</details>
 
-## Struktur
+## Contributing
 
-```
-app/src/main/java/com/example/savenow/
-├── SaveNowApp.kt            # Application, hält die Abhängigkeiten
-├── domain/                  # Reine Logik & Modelle (FileNameResolver, SharedItem, …)
-├── data/                    # DataStore-Einstellungen, SAF-Ordnerzugriff, FileSaver (Kopieren)
-└── ui/
-    ├── main/                # Hauptscreen (MainActivity, MainViewModel, MainScreen)
-    ├── receive/             # Transparente Share-Activity, Intent-Parser, Dialoge
-    └── theme/
-```
+Bug reports and pull requests are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Tech-Stack: Kotlin, Jetpack Compose (Material 3), ViewModel + StateFlow, Coroutines,
-DataStore Preferences, androidx.documentfile, minSdk 26, targetSdk 37.
+## License
+
+Copyright © 2026 Jakob Kloud
+
+SaveNow is free software under the [GNU General Public License v3.0](LICENSE).
+It includes icons from Google's Material Icons, licensed under Apache 2.0.
